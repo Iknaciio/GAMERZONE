@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card text-center"><div class="card-body p-4">
+      <i class="bi bi-person-circle display-1 text-info"></i>
+      <h4 class="mt-2 mb-0">{{ user.get_full_name|default:user.username }}</h4>
+      <div class="text-muted">@{{ user.username }}</div>
+      <span class="badge bg-primary mt-2 fs-6">{{ user.perfil.get_rol_display }}</span>
+      <hr>
+      <div class="text-start small">
+        <div><i class="bi bi-envelope"></i> {{ user.email|default:"Sin correo" }}</div>
+        <div><i class="bi bi-telephone"></i> {{ user.perfil.telefono|default:"Sin teléfono" }}</div>
+        <div><i class="bi bi-geo-alt"></i> {{ user.perfil.direccion|default:"Sin dirección" }}</div>
+        <div><i class="bi bi-calendar"></i> Miembro desde {{ user.date_joined|date:"d/m/Y" }}</div>
+      </div>
+      <a href="{% url 'accounts:cambiar_clave' %}" class="btn btn-outline-neon btn-sm mt-3"><i class="bi bi-key"></i> Cambiar contraseña</a>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card"><div class="card-header">Editar mis datos</div><div class="card-body p-4">
+      <form method="post">{% csrf_token %}
+        {% include "partials/form.html" %}
+        <button class="btn btn-neon">Guardar cambios</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

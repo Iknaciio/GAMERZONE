@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="mb-0">Catálogo <small class="text-muted fs-6">({{ total }} resultados)</small></h2>
+  {% if rol_actual == 'admin' or rol_actual == 'vendedor' %}<a class="btn btn-neon" href="{% url 'tienda:producto_crear' %}"><i class="bi bi-plus-lg"></i> Nuevo producto</a>{% endif %}
+</div>
+
+<form class="card card-body mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">Buscar</label><input class="form-control" name="q" value="{{ f.q }}" placeholder="Nombre, SKU o descripción"></div>
+    <div class="col-md-2"><label class="form-label">Categoría</label>
+      <select class="form-select" name="categoria"><option value="">Todas</option>
+      {% for c in categorias %}<option value="{{ c.pk }}" {% if f.categoria == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label">Marca</label>
+      <select class="form-select" name="marca"><option value="">Todas</option>
+      {% for m in marcas %}<option value="{{ m.pk }}" {% if f.marca == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.nombre }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label">Precio máx. (CLP)</label><input class="form-control" type="number" min="0" name="precio_max" value="{{ f.precio_max }}"></div>
+    <div class="col-md-2"><label class="form-label">Ordenar</label>
+      <select class="form-select" name="orden">
+        <option value="nombre" {% if f.orden == 'nombre' %}selected{% endif %}>Nombre</option>
+        <option value="precio" {% if f.orden == 'precio' %}selected{% endif %}>Precio ↑</option>
+        <option value="-precio" {% if f.orden == '-precio' %}selected{% endif %}>Precio ↓</option>
+        <option value="reciente" {% if f.orden == 'reciente' %}selected{% endif %}>Más recientes</option>
+        <option value="stock" {% if f.orden == 'stock' %}selected{% endif %}>Menor stock</option>
+      </select></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-neon"><i class="bi bi-search"></i></button></div>
+  </div>
+  <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="disponibles" value="1" id="disp" {% if f.disponibles %}checked{% endif %}><label class="form-check-label small" for="disp">Solo con stock</label>
+    <a class="small ms-3" href="{% url 'tienda:catalogo' %}">Limpiar filtros</a></div>
+</form>
+
+{% if es_staff %}
+<div class="card mb-4"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Marca</th><th class="text-end">Precio</th><th class="text-center">Stock</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for p in page %}
+  <tr>
+    <td><code>{{ p.sku }}</code></td><td>
+      <div class="d-flex align-items-center gap-2">
+        <a href="{{ p.get_absolute_url }}" class="catalog-thumb" aria-label="Ver {{ p.nombre }}">
+          {% if p.imagen %}<img src="{{ p.imagen.url }}" alt="{{ p.marca.nombre }} {{ p.nombre }}">
+          {% else %}<i class="bi {{ p.categoria.icono }}" aria-hidden="true"></i>{% endif %}
+        </a>
+        <a href="{{ p.get_absolute_url }}">{{ p.nombre }}</a>
+      </div>
+    </td><td>{{ p.categoria }}</td><td>{{ p.marca }}</td>
+    <td class="text-end">{{ p.precio|clp }}</td>
+    <td class="text-center"><span class="badge {% if p.stock == 0 %}text-bg-danger{% elif p.stock_bajo %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ p.stock }}</span></td>
+    <td>{% if p.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td>
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-neon" href="{% url 'tienda:producto_editar' p.pk %}" title="Editar"><i class="bi bi-pencil"></i></a>
+      {% if rol_actual == 'admin' %}<a class="btn btn-sm btn-outline-danger" href="{% url 'tienda:producto_eliminar' p.pk %}" title="Eliminar"><i class="bi bi-trash"></i></a>{% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">Sin resultados.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% else %}
+<div class="row g-3">
+  {% for p in page %}<div class="col-6 col-lg-3">{% include "partials/producto_card.html" %}</div>
+  {% empty %}<div class="col-12 text-center text-muted py-5">No encontramos productos con esos filtros.</div>{% endfor %}
+</div>
+{% endif %}
+{% include "partials/paginacion.html" %}
+{% endblock %}

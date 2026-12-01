@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ p.nombre }}{% endblock %}
+{% block content %}
+<nav class="small mb-3"><a href="{% url 'tienda:catalogo' %}">Productos</a> / {{ p.categoria }}</nav>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="prod-img big">
+      {% if p.imagen %}<img src="{{ p.imagen.url }}" alt="{{ p.marca.nombre }} {{ p.nombre }}">
+      {% else %}<i class="bi {{ p.categoria.icono }}" aria-hidden="true"></i>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="text-muted">{{ p.marca }} · {{ p.categoria }} · SKU <code>{{ p.sku }}</code></div>
+    <h1 class="mb-2">{{ p.nombre }}</h1>
+    <div class="price fs-2 mb-3">{{ p.precio|clp }}</div>
+    <p>{{ p.descripcion|default:"Sin descripción." }}</p>
+    <p>
+      {% if not p.activo %}<span class="badge text-bg-secondary">Producto inactivo</span>
+      {% elif p.stock == 0 %}<span class="badge text-bg-danger">Agotado</span>
+      {% elif p.stock_bajo %}<span class="badge text-bg-warning">¡Últimas {{ p.stock }} unidades!</span>
+      {% else %}<span class="badge text-bg-success">En stock ({{ p.stock }})</span>{% endif %}
+    </p>
+    {% if p.activo and p.stock > 0 %}
+    <form method="post" action="{% url 'tienda:carrito_agregar' p.pk %}" class="d-flex gap-2 mb-3" style="max-width:320px">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <input type="number" name="cantidad" value="1" min="1" max="10" class="form-control" style="width:90px">
+      <button class="btn btn-neon flex-grow-1"><i class="bi bi-cart-plus"></i> Agregar al carrito</button>
+    </form>
+    {% endif %}
+    <div class="card card-body d-flex flex-row align-items-center gap-3" style="max-width:420px">
+      <img src="{% url 'tienda:producto_qr' p.pk %}" alt="QR" width="96" height="96" class="rounded bg-white p-1">
+      <div class="small text-muted"><b class="text-white">Código QR</b><br>Escanéalo para abrir este producto en tu celular.</div>
+    </div>
+    {% if es_staff %}
+    <div class="mt-3">
+      <a class="btn btn-outline-neon btn-sm" href="{% url 'tienda:producto_editar' p.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+      {% if rol_actual == 'admin' %}<a class="btn btn-outline-danger btn-sm" href="{% url 'tienda:producto_eliminar' p.pk %}"><i class="bi bi-trash"></i> Eliminar</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% if relacionados %}
+<h4 class="mt-5 mb-3">También te puede interesar</h4>
+<div class="row g-3">{% for p in relacionados %}<div class="col-6 col-lg-3">{% include "partials/producto_card.html" %}</div>{% endfor %}</div>
+{% endif %}
+{% endblock %}

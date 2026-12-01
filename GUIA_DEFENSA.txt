@@ -1,0 +1,26 @@
+
+
+La pagina local es:
+
+    http://127.0.0.1:8000/
+
+
+6. USUARIOS DE PRUEBA
+
+Administrador:
+
+    Usuario: admin
+    Contraseña: admin123
+
+Vendedor:
+
+    Usuario: vendedor
+    Contraseña: vendedor123
+
+Cliente:
+
+    Usuario: cliente
+    Contraseña: cliente123
+
+
+    

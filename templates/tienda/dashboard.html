@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load static %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-1">Hola, {{ user.first_name|default:user.username }} 👋</h2>
+<p class="text-muted">Panel {% if staff %}de administración{% else %}de cliente{% endif %} · rol <b>{{ user.perfil.get_rol_display }}</b></p>
+
+<div class="row g-3 mb-4">
+  {% for titulo, valor, icono, color in indicadores %}
+  <div class="col-6 col-lg"><div class="card stat"><div class="card-body d-flex align-items-center gap-3">
+    <div class="icon c-{{ color }}"><i class="bi {{ icono }}"></i></div>
+    <div><div class="text-muted small">{{ titulo }}</div><div class="value">{{ valor }}</div></div>
+  </div></div></div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-{% if staff %}5{% else %}12{% endif %}"><div class="card h-100"><div class="card-header">Pedidos por estado</div>
+    <div class="card-body"><div style="height:260px"><canvas id="chEstados"></canvas></div></div></div></div>
+  {% if staff %}
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Ventas por categoría (CLP)</div>
+    <div class="card-body"><div style="height:260px"><canvas id="chCategorias"></canvas></div></div></div></div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header d-flex justify-content-between">Pedidos recientes <a class="small" href="{% url 'tienda:pedidos' %}">Ver todos</a></div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <tbody>{% for p in recientes %}<tr><td><a href="{{ p.get_absolute_url }}">#{{ p.pk }}</a></td>
+        <td>{{ p.cliente.username }}</td><td><span class="badge text-bg-{{ p.color }}">{{ p.get_estado_display }}</span></td>
+        <td class="text-end">{{ p.total|clp }}</td></tr>
+      {% empty %}<tr><td class="text-center text-muted py-4">Sin pedidos aún.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Actividad reciente</div>
+    <ul class="list-group list-group-flush">
+      {% for h in actividad %}<li class="list-group-item bg-transparent text-reset small" style="border-color:var(--line)">
+        <span class="timeline-dot"></span>{{ h.descripcion }}<div class="text-muted ms-3">{{ h.usuario.username|default:"—" }} · {{ h.fecha|date:"d/m H:i" }}</div></li>
+      {% empty %}<li class="list-group-item bg-transparent text-muted">Sin actividad.</li>{% endfor %}
+    </ul></div></div>
+</div>
+{% if bajo_stock %}
+<div class="card mt-3 border-warning"><div class="card-header text-warning"><i class="bi bi-exclamation-triangle"></i> Productos con stock bajo</div>
+  <div class="card-body d-flex flex-wrap gap-2">{% for p in bajo_stock %}<a class="badge text-bg-warning text-decoration-none" href="{% url 'tienda:producto_editar' p.pk %}">{{ p.nombre }} · {{ p.stock }} u.</a>{% endfor %}</div></div>
+{% endif %}
+{{ grafico_estados|json_script:"dEstados" }}
+{{ ventas_cat|json_script:"dCategorias" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static "vendor/chartjs/chart.umd.min.js" %}"></script>
+<script>
+Chart.defaults.color = '#b7b0aa';
+Chart.defaults.borderColor = 'rgba(245, 242, 238, .14)';
+const reduceChartMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const est = JSON.parse(document.getElementById('dEstados').textContent);
+new Chart(document.getElementById('chEstados'), {
+  type: 'doughnut',
+  data: { labels: est.labels, datasets: [{ data: est.data, backgroundColor: ['#ff603d','#f4bd99','#f5f2ee','#b7b0aa','#514842'], borderWidth: 0 }] },
+  options: { maintainAspectRatio: false, animation: { duration: reduceChartMotion ? 0 : 900, easing: 'easeOutQuart' }, plugins: { legend: { position: 'right' } }, cutout: '62%' }
+});
+const cat = document.getElementById('chCategorias');
+if (cat) {
+  const d = JSON.parse(document.getElementById('dCategorias').textContent);
+  new Chart(cat, {
+    type: 'bar',
+    data: { labels: d.labels, datasets: [{ data: d.data, backgroundColor: '#ff603d', borderRadius: 3, hoverBackgroundColor: '#f4bd99' }] },
+    options: { maintainAspectRatio: false, animation: { duration: reduceChartMotion ? 0 : 900, easing: 'easeOutQuart' }, plugins: { legend: { display: false } },
+      scales: { y: { ticks: { callback: v => '$' + v.toLocaleString('es-CL') } } } }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% load static %}{% load ui %}
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GamerZone{% endblock %} · GamerZone</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static "vendor/bootstrap/bootstrap.min.css" %}" rel="stylesheet">
+  <link href="{% static "vendor/icons/bootstrap-icons.min.css" %}" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}?v=orange-7" rel="stylesheet">
+</head>
+<body>
+<canvas class="ambient-canvas" aria-hidden="true"></canvas>
+<span class="cursor-dot" aria-hidden="true"></span>
+<span class="cursor-ring" aria-hidden="true"></span>
+<div class="scroll-progress" aria-hidden="true"></div>
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'tienda:inicio' %}"><i class="bi bi-controller"></i> GAMERZONE</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'tienda:catalogo' %}">Productos</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'tienda:dashboard' %}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'tienda:pedidos' %}">{% if es_staff %}Pedidos{% else %}Mis pedidos{% endif %}</a></li>
+        {% endif %}
+        {% if es_staff %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Gestión</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'tienda:producto_crear' %}"><i class="bi bi-plus-circle"></i> Nuevo producto</a></li>
+            <li><a class="dropdown-item" href="{% url 'tienda:categorias' %}"><i class="bi bi-tags"></i> Categorías</a></li>
+            <li><a class="dropdown-item" href="{% url 'tienda:marcas' %}"><i class="bi bi-award"></i> Marcas</a></li>
+            <li><a class="dropdown-item" href="{% url 'tienda:reporte' %}"><i class="bi bi-file-earmark-bar-graph"></i> Reporte de ventas</a></li>
+            <li><a class="dropdown-item" href="{% url 'tienda:historial' %}"><i class="bi bi-clock-history"></i> Historial</a></li>
+            {% if rol_actual == 'admin' %}<li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:usuarios' %}"><i class="bi bi-people"></i> Usuarios y roles</a></li>{% endif %}
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'tienda:carrito' %}"><i class="bi bi-cart3"></i> Carrito
+            {% if carrito_cantidad %}<span class="badge badge-cart rounded-pill">{{ carrito_cantidad }}</span>{% endif %}</a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> {{ user.username }}
+            <span class="badge text-bg-secondary">{{ user.perfil.get_rol_display }}</span></a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'accounts:perfil' %}">Mi perfil</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:cambiar_clave' %}">Cambiar contraseña</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button></form></li>
+          </ul>
+        </li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Ingresar</a></li>
+        <li class="nav-item"><a class="btn btn-neon btn-sm" href="{% url 'accounts:registro' %}">Crear cuenta</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4 page-enter">
+  {% for m in messages %}
+  <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">
+    {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer py-4 mt-5 text-center">
+  GamerZone · Tienda de periféricos y gaming · Proyecto Programación Back-End (Django)
+</footer>
+<script src="{% static "vendor/bootstrap/bootstrap.bundle.min.js" %}"></script>
+<script src="{% static 'js/site.js' %}?v=orange-7" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

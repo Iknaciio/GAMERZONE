@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+<h2 class="mb-1"><i class="bi bi-clock-history text-info"></i> Historial de operaciones</h2>
+<p class="text-muted">{% if admin %}Mostrando las operaciones de todos los usuarios.{% else %}Mostrando solo tus operaciones.{% endif %}</p>
+<form class="card card-body mb-3" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Buscar en descripción</label><input class="form-control" name="q" value="{{ f.q }}"></div>
+  <div class="col-md-3"><label class="form-label">Operación</label><select class="form-select" name="accion"><option value="">Todas</option>
+    {% for v, n in acciones %}<option value="{{ v }}" {% if f.accion == v %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+  {% if admin %}<div class="col-md-3"><label class="form-label">Usuario</label><select class="form-select" name="usuario"><option value="">Todos</option>
+    {% for u in usuarios %}<option value="{{ u.pk }}" {% if f.usuario == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-md-2 d-grid"><button class="btn btn-neon">Filtrar</button></div>
+</div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0 small">
+  <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Operación</th><th>Entidad</th><th>Descripción</th></tr></thead>
+  <tbody>{% for h in page %}<tr><td class="text-nowrap">{{ h.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ h.usuario.username|default:"—" }}</td>
+    <td><span class="badge text-bg-secondary">{{ h.get_accion_display }}</span></td><td>{{ h.entidad }}</td><td>{{ h.descripcion }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Sin registros.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/paginacion.html" %}
+{% endblock %}

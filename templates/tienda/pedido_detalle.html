@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Pedido #{{ pedido.pk }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h2 class="mb-0">Pedido #{{ pedido.pk }} <span class="badge text-bg-{{ pedido.color }} fs-6">{{ pedido.get_estado_display }}</span></h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-neon" href="{% url 'tienda:pedido_comprobante' pedido.pk %}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> Comprobante PDF</a>
+    {% if pedido.estado == 'pendiente' %}<a class="btn btn-outline-secondary" href="{% url 'tienda:pedido_editar' pedido.pk %}"><i class="bi bi-pencil"></i> Editar dirección</a>{% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Producto</th><th class="text-end">Precio</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th></tr></thead>
+    <tbody>{% for d in pedido.detalles.all %}<tr><td>{{ d.producto.nombre }}</td><td class="text-end">{{ d.precio_unitario|clp }}</td><td class="text-center">{{ d.cantidad }}</td><td class="text-end">{{ d.subtotal|clp }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end price">{{ pedido.total|clp }}</th></tr></tfoot>
+  </table></div></div></div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body small">
+      <div><b>Cliente:</b> {{ pedido.cliente.get_full_name|default:pedido.cliente.username }}</div>
+      <div><b>Fecha:</b> {{ pedido.creado|date:"d/m/Y H:i" }}</div>
+      <div><b>Despacho:</b> {{ pedido.direccion }}</div>
+    </div></div>
+    {% if siguientes %}
+    <div class="card mb-3"><div class="card-header">Cambiar estado</div><div class="card-body d-grid gap-2">
+      {% for valor, nombre in siguientes %}
+      <form method="post" action="{% url 'tienda:pedido_estado' pedido.pk %}">{% csrf_token %}
+        <input type="hidden" name="estado" value="{{ valor }}">
+        <button class="btn w-100 {% if valor == 'cancelado' %}btn-outline-danger{% else %}btn-neon{% endif %}"
+          {% if valor == 'cancelado' %}onclick="return confirm('¿Cancelar el pedido? El stock será devuelto.')"{% endif %}>
+          {% if valor == 'cancelado' %}Cancelar pedido{% else %}Marcar como {{ nombre|lower }}{% endif %}</button>
+      </form>{% endfor %}
+    </div></div>
+    {% endif %}
+    {% if rol_actual == 'admin' and pedido.estado == 'cancelado' %}
+    <form method="post" action="{% url 'tienda:pedido_eliminar' pedido.pk %}" onsubmit="return confirm('¿Eliminar definitivamente este pedido?')">{% csrf_token %}
+      <button class="btn btn-outline-danger w-100"><i class="bi bi-trash"></i> Eliminar pedido</button></form>
+    {% endif %}
+    <a class="btn btn-link mt-2" href="{% url 'tienda:pedidos' %}">← Volver a pedidos</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="hero-kicker"><span class="hero-kicker-dot"></span> Periféricos para ganar · Curicó, Chile</span>
+    <h1>Tu setup.<br>Tu <span class="glow">territorio.</span></h1>
+    <p class="lead">Audífonos, teclados, mouse, monitores y todo lo que necesitas para armar tu próximo nivel. Stock real, despacho a todo Chile.</p>
+    <a href="{% url 'tienda:catalogo' %}" class="btn btn-neon btn-lg mt-2"><i class="bi bi-arrow-up-right"></i> Explorar el catálogo</a>
+    {% if not user.is_authenticated %}<a href="{% url 'accounts:registro' %}" class="btn btn-outline-neon btn-lg mt-2 ms-2">Crear cuenta</a>{% endif %}
+    <div class="hero-highlights" aria-label="Ventajas de GamerZone">
+      <span><i class="bi bi-lightning-charge-fill"></i> Stock actualizado</span>
+      <span><i class="bi bi-truck"></i> Despacho en Chile</span>
+      <span><i class="bi bi-shield-check"></i> Compra segura</span>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-orbit"></div>
+    <div class="hero-mark"><i class="bi bi-controller"></i></div>
+    <div class="hero-stamp">GEAR<br>UP<br>GZ—01</div>
+    <span class="hero-serial">GZ / EQUIPMENT DIVISION / 2026</span>
+  </div>
+</section>
+
+<div class="section-heading">
+  <div><span class="section-eyebrow">Encuentra tu equipo</span><h4 class="mb-0">Explora por categoría</h4></div>
+  <span class="section-mark"><i class="bi bi-grid"></i> Setup a tu medida</span>
+</div>
+<div class="row g-3 mb-5">
+  {% for c in categorias %}
+  <div class="col-6 col-md-4 col-lg-2"><a class="cat-chip" href="{% url 'tienda:catalogo' %}?categoria={{ c.pk }}"><i class="bi {{ c.icono }}"></i><div><div class="fw-semibold">{{ c.nombre }}</div><small class="text-muted">{{ c.n }} productos</small></div></a></div>
+  {% endfor %}
+</div>
+
+<div class="section-heading">
+  <div><span class="section-eyebrow">Recién llegados</span><h4 class="mb-0">Novedades</h4></div>
+  <a class="section-mark" href="{% url 'tienda:catalogo' %}">Ver todo <i class="bi bi-arrow-right"></i></a>
+</div>
+<div class="row g-3">
+  {% for p in destacados %}<div class="col-6 col-lg-3">{% include "partials/producto_card.html" %}</div>
+  {% empty %}<p class="text-muted">Aún no hay productos.</p>{% endfor %}
+</div>
+{% endblock %}

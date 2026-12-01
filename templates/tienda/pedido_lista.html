@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Pedidos{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-bag text-info"></i> {% if es_staff %}Pedidos{% else %}Mis pedidos{% endif %}</h2>
+<form class="card card-body mb-3" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-5"><label class="form-label">Buscar</label><input class="form-control" name="q" value="{{ f.q }}" placeholder="N° de pedido o cliente"></div>
+  <div class="col-md-4"><label class="form-label">Estado</label><select class="form-select" name="estado"><option value="">Todos</option>
+    {% for v, n in estados %}<option value="{{ v }}" {% if f.estado == v %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+  <div class="col-md-3 d-grid"><button class="btn btn-neon"><i class="bi bi-funnel"></i> Filtrar</button></div>
+</div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>N°</th><th>Fecha</th>{% if es_staff %}<th>Cliente</th>{% endif %}<th>Estado</th><th class="text-end">Total</th><th></th></tr></thead>
+  <tbody>{% for p in page %}
+  <tr><td>#{{ p.pk }}</td><td>{{ p.creado|date:"d/m/Y H:i" }}</td>{% if es_staff %}<td>{{ p.cliente.username }}</td>{% endif %}
+    <td><span class="badge text-bg-{{ p.color }}">{{ p.get_estado_display }}</span></td>
+    <td class="text-end">{{ p.total|clp }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-neon" href="{{ p.get_absolute_url }}">Ver</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No hay pedidos.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "partials/paginacion.html" %}
+{% endblock %}
